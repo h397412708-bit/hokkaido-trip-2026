@@ -4904,7 +4904,7 @@ const DAYS = [
       activity('17:00–18:30','入境・領行李','護照查驗、行李提領、網路與現金確認。','準備'),
       activity('18:30–19:30','JR 前往札幌','新千歲機場搭 JR 快速 Airport 至札幌站約 40 分鐘，再步行或搭計程車到飯店；實際班次當日確認。','交通',{pending:true,places:[place('札幌站','Sapporo Station Hokkaido','transit'),place('SAPPORO STREAM HOTEL','Sapporo Stream Hotel','transit')]}),
       activity('19:30–20:30','晚餐與便利商店採買','可補充水、早餐與冬季用品；不特別趕路。','用餐'),
-      activity('21:00 後','入住 SAPPORO STREAM HOTEL・休息','連住 12/18–12/22。隔天安排小樽天狗山與已訂餐廳。','已預訂',{booked:true,places:[place('SAPPORO STREAM HOTEL','Sapporo Stream Hotel','transit')]})
+      activity('21:00 後','入住 SAPPORO STREAM HOTEL・休息','連住 12/18–12/22。隔天安排札幌圓山公園、北海道神宮與美術館。','已預訂',{booked:true,places:[place('SAPPORO STREAM HOTEL','Sapporo Stream Hotel','transit')]})
     ]},
     {d:'19',week:'六',city:'小樽 → 札幌',tone:'otaru',title:'小樽的雪與運河',sub:'天狗山纜車・堺町通散步・17:30 倉庫晚餐',sleep:'SAPPORO STREAM HOTEL',low:9000,high:13000,note:'已訂 17:30 小樽倉庫 No.1，因此晚餐後搭 JR 返回札幌飯店。大行李留在飯店，輕裝出發。',items:[
       activity('07:30–08:15','早餐・出發準備','大行李留在 STREAM HOTEL，輕裝前往小樽；確認當日天氣與 JR 運行情形。','準備'),
@@ -4933,7 +4933,7 @@ const DAYS = [
       activity('15:30–17:30','返回市中心・休息或咖啡','可自由返回飯店，或在大通周邊喝咖啡。','休息'),
       activity('17:30–19:30','慕尼黑聖誕市集','大通公園 2 丁目的慕尼黑聖誕市集，結合燈飾、木屋攤位與冬季節慶氛圍，適合晚餐與散步。','觀光',{photoAlt:'慕尼黑聖誕市集',photoIntro:'大通公園 2 丁目的慕尼黑聖誕市集，是札幌冬季最具代表性的節慶活動之一。可逛德式木屋攤位、品嚐熱紅酒與熱食，並順遊大通公園的白色燈飾。',photos:MUNICH_MARKET_GALLERY,places:[place('大通公園','Odori Park Sapporo')]}),
     ]},
-    {d:'21',week:'一',city:'札幌',tone:'sapporo',title:'啤酒博物館與購物',sub:'啤酒文化・大通商圈逛街・AOAO・20:30 壽司',sleep:'SAPPORO STREAM HOTEL',low:7000,high:15000,note:'北海道神宮已移到 12/20。12/21 啤酒博物館先規劃自由參觀；付費導覽及週一場次請另確認。',items:[
+    {d:'21',week:'一',city:'札幌',tone:'sapporo',title:'啤酒博物館與購物',sub:'啤酒文化・大通商圈逛街・AOAO・20:30 壽司',sleep:'SAPPORO STREAM HOTEL',low:7000,high:15000,note:'北海道神宮已移到 12/19。12/21 啤酒博物館先規劃自由參觀；付費導覽及週一場次請另確認。',items:[
       activity('09:00–10:30','早餐・自由活動','慢慢吃早餐，預留移動緩衝。','休息'),
       activity('10:30–11:00','前往札幌啤酒博物館','地鐵／巴士或 4 人共乘計程車。','交通'),
       activity('11:00–12:30','札幌啤酒博物館','參觀啤酒歷史及展示。週一可自由參觀，付費導覽週一通常休息；門票尚未買。','觀光',{pending:true,meta:'自由參觀成人 ¥1,000；20 歲以下品飲受限制',places:[place('札幌啤酒博物館','Sapporo Beer Museum')]}),
@@ -5194,7 +5194,7 @@ const WX_LOCATION={
   toya:{label:'洞爺湖溫泉',lat:42.5635,lon:140.8159,climate:'湖畔風大，雪地活動受積雪與風勢影響'},
   chitose:{label:'新千歲／千歲',lat:42.7752,lon:141.6924,climate:'12 月寒冷，機場周邊須留意降雪與交通'}
 };
-const WX_KEYS=['sapporo','otaru','sapporo','sapporo','noboribetsu','noboribetsu','toya','toya','chitose','chitose'];
+const WX_KEYS=['sapporo','sapporo','otaru','sapporo','noboribetsu','noboribetsu','toya','toya','chitose','chitose'];
 const WX_INFO={loading:false,attempted:0,error:false,updated:0,records:{},current:{}};
 const wxDate=i=>'2026-12-'+String(days[i].d).padStart(2,'0');
 const japanToday=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
@@ -5310,6 +5310,49 @@ function todoLinks(t){
 }
 
 // 每張票券及訂位獨立同步，不會因為完成其中一張票就誤把其他活動顯示已訂。
+// 12/19、12/20 的整日行程已對調；保留日曆日期與星期，僅移動行程內容。
+const DEC19_20_SWAP_MARK='itinerarySwap20261218';
+function originalItinerarySlot(day){
+ const date=String(day?.d||'');
+ return day?.[DEC19_20_SWAP_MARK]===true?(date==='19'?'20':date==='20'?'19':date):date;
+}
+function swapDec19And20(list){
+ if(!Array.isArray(list))return false;
+ const a=list.findIndex(d=>String(d?.d)==='19'),b=list.findIndex(d=>String(d?.d)==='20');
+ if(a<0||b<0)return false;
+ const d19=list[a],d20=list[b];
+ if(!Array.isArray(d19.items)||!Array.isArray(d20.items))return false;
+ // 本機 IndexedDB 與共用資料各自保留同一版本標記，往後開啟不再反覆對調。
+ if(d19[DEC19_20_SWAP_MARK]===true||d20[DEC19_20_SWAP_MARK]===true)return false;
+ const isOtaru=d=>d.tone==='otaru'||/小樽/.test(String(d.title||'')+' '+String(d.city||''))||
+  d.items.filter(x=>/天狗山|小樽運河|小樽站|堺町通/.test(String(x?.title||''))).length>=2;
+ const isSapporo=d=>d.tone==='sapporo'||/圓山|神宮|森林、神宮/.test(String(d.title||'')+' '+String(d.sub||''))||
+  d.items.filter(x=>/圓山公園|北海道神宮|近代美術館|奧芝商店/.test(String(x?.title||''))).length>=2;
+ // 若旅伴已自行把兩天對調，僅補版本標記，避免第二次互換回原狀。
+ const alreadySwapped=!isOtaru(d19)&&isOtaru(d20)&&isSapporo(d19);
+ function moved(source,target,originalDate){
+  const next={...source,d:target.d,week:target.week,[DEC19_20_SWAP_MARK]:true,items:source.items.map(item=>{
+   if(!item||typeof item!=='object')return item;
+   const copy={...item};
+   // 已訂餐廳／日期限定票券的實際預約不會由 App 自動更改；保持原訂位資料。
+   if(copy.booked&&!/飯店|HOTEL|住宿|酒店/i.test(String(copy.title||''))){
+    const reminder='行程已對調：原安排在 12/'+originalDate+'，請確認此預約或票券是否已更改日期。';
+    if(!String(copy.desc||'').includes(reminder))copy.desc=[copy.desc,reminder].filter(Boolean).join('\n');
+   }
+   if(/^12\/20（週日）/.test(String(copy.hours||''))&&String(target.d)==='19')
+    copy.hours=String(copy.hours)+'（原查詢為 12/20，請確認 12/19 營業時間）';
+   return copy;
+  })};
+  return next;
+ }
+ if(alreadySwapped){
+  list[a]={...d19,[DEC19_20_SWAP_MARK]:true};
+  list[b]={...d20,[DEC19_20_SWAP_MARK]:true};
+ }else{
+  list[a]=moved(d20,d19,'20');list[b]=moved(d19,d20,'19');
+ }
+ return true;
+}
 const BOOKING_RULES = [
  {key:'jr22',day:'22',activity:/^JR 特急北斗｜札幌/,todo:/JR.*12\/22|特急北斗.*12\/22/},
  {key:'jr24',day:'24',activity:/^JR 北斗｜登別/,todo:/JR.*12\/24/},
@@ -5351,7 +5394,7 @@ function migrateTodos(original){
  return converted;
 }
 function matchBookingKey(d,a){
- const rule=BOOKING_RULES.find(r=>r.day===String(d.d) && r.activity.test(String(a.title||'')));
+ const rule=BOOKING_RULES.find(r=>r.day===originalItinerarySlot(d) && r.activity.test(String(a.title||'')));
  return rule?rule.key:'';
 }
 // 既有行程的交通時間初始值。只補「沒有 transportDuration 欄位」的項目；
@@ -5407,7 +5450,7 @@ const PLANNED_TRANSPORT_DURATIONS={
 const PLANNED_SPOT_DURATIONS={"18":{"酷航 TR892｜TPE → CTS":"3 小時 45 分鐘","入境・領行李":"1 小時","晚餐與便利商店採買":"1 小時 15 分鐘","入住 SAPPORO STREAM HOTEL・休息":"45 分鐘（辦理入住）"},"19":{"早餐・出發準備":"45 分鐘","天狗山纜車與山頂雪景":"1 小時 30 分鐘","午餐（二選一）":"1 小時","船見坂拍照":"20 分鐘","堺町通・音樂盒堂・北一硝子・LeTAO":"2 小時","小樽運河黃昏與夜景":"50 分鐘","小樽倉庫 No.1 晚餐":"1 小時 30 分鐘","返回 SAPPORO STREAM HOTEL":"30 分鐘"},"20":{"飯店早餐":"45 分鐘","圓山公園散步":"30 分鐘","北海道神宮參拜":"50 分鐘","奧芝商店 おくしばぁちゃん｜湯咖哩":"1 小時 15 分鐘","北海道立近代美術館":"1 小時 45 分鐘","返回市中心・休息或咖啡":"1 小時 30 分鐘","慕尼黑聖誕市集":"2 小時"},"21":{"早餐・自由活動":"1 小時","札幌啤酒博物館":"1 小時 15 分鐘","午餐":"1 小時","大通商圈逛街":"2 小時 30 分鐘","AOAO SAPPORO 水族館":"1 小時 30 分鐘","狸小路・薄野商圈散步":"1 小時 30 分鐘","寺田壽司｜4 人預訂":"2 小時"},"22":{"飯店早餐":"45 分鐘","退房・寄存行李":"45 分鐘","札幌站周邊自由活動・午餐":"1 小時","第一瀧本館入住・休息":"45 分鐘（辦理入住）","地獄谷・鬼火之路":"1 小時 30 分鐘","飯店晚餐":"1 小時 15 分鐘","第一瀧本館泡湯":"1 小時 30 分鐘"},"23":{"飯店早餐":"45 分鐘","防滑雪靴・保暖準備":"30 分鐘","地獄谷白天觀景":"1 小時 15 分鐘","登別溫泉街散步":"1 小時","午餐":"1 小時","大湯沼方向探索（條件式）":"1 小時 30 分鐘（開放時）","返回飯店・泡湯休息":"2 小時 30 分鐘","飯店內晚餐":"1 小時 15 分鐘","自由活動・泡湯":"1 小時 30 分鐘"},"24":{"雪地摩托車體驗":"依預約方案","第一瀧本館早餐":"45 分鐘","整理行李・退房":"45 分鐘","溫泉街最後散步":"45 分鐘","乃之風飯店入住・休息":"45 分鐘（辦理入住）","洞爺湖畔散步":"1 小時","湖景溫泉・休息":"1 小時 30 分鐘","飯店內晚餐":"1 小時 30 分鐘","飯店自由活動":"1 小時"},"25":{"飯店早餐":"45 分鐘","雪地摩托車體驗":"依預約方案","留壽都滑雪課程（1 對 3）":"6 小時","午餐":"1 小時","Silo 展望台":"45 分鐘","返回飯店・湖畔散步":"45 分鐘","乃之風溫泉與自由時間":"2 小時","飯店內晚餐":"1 小時 30 分鐘","休息・整理行李":"45 分鐘"},"26":{"飯店早餐":"45 分鐘","整理行李・湖景休息":"45 分鐘","午餐・候車":"1 小時","休息或機場購物":"1 小時 30 分鐘","晚餐":"1 小時","整理返台行李":"45 分鐘"},"27":{"早餐":"40 分鐘","退房・整理行李":"45 分鐘","安檢・出境・候機":"1 小時 30 分鐘","AirAsia FD243｜CTS → TPE":"4 小時 55 分鐘"}};
 function seedMissingSpotDurations(day){
  let added=0;
- const defaults=PLANNED_SPOT_DURATIONS[String(day?.d)]||{};
+ const defaults=PLANNED_SPOT_DURATIONS[originalItinerarySlot(day)]||{};
  for(const item of day?.items||[]){
   if(!item||item.kind==='交通'||Object.prototype.hasOwnProperty.call(item,'spotDuration'))continue;
   const estimated=defaults[String(item.title||'')];
@@ -5418,7 +5461,7 @@ function seedMissingSpotDurations(day){
 }
 function seedMissingTransportDurations(day){
  let added=0;
- const defaults=PLANNED_TRANSPORT_DURATIONS[String(day?.d)]||{};
+ const defaults=PLANNED_TRANSPORT_DURATIONS[originalItinerarySlot(day)]||{};
  for(const item of day?.items||[]){
   if(item?.kind!=='交通'||Object.prototype.hasOwnProperty.call(item,'transportDuration'))continue;
   const estimated=defaults[String(item.title||'')];
@@ -5524,7 +5567,7 @@ function migrateDays(source){
      if(a.time==='20:30')a.time='20:30–22:30';
      if(!a.cost||/預估 ¥8,000|待確認/.test(String(a.cost)))a.cost='季節全套餐：¥18,000／人（含稅）；用餐約 2 小時';
    }
-   if(String(d.d)==='20'&&/晚餐・大通公園燈飾散步|慕尼黑聖誕市集/.test(String(a.title||''))){
+   if(originalItinerarySlot(d)==='20'&&/晚餐・大通公園燈飾散步|慕尼黑聖誕市集/.test(String(a.title||''))){
     if(/晚餐・大通公園燈飾散步/.test(a.title)){
       a.title='慕尼黑聖誕市集';
       a.desc='大通公園 2 丁目的慕尼黑聖誕市集，結合燈飾、木屋攤位與冬季節慶氛圍，適合晚餐與散步。';
@@ -5541,6 +5584,7 @@ function migrateDays(source){
   seedMissingTransportDurations(d);
   seedMissingSpotDurations(d);
  }
+ swapDec19And20(list);
  return list;
 }
 let days=migrateDays(LS('days',null)),todos=migrateTodos(LS('todos',null)),packs=LS('packs',null)||P0(),st={tab:'home',day:Math.min(Math.max(+LS('day',0)||0,0),days.length-1),cat:'全部'};
@@ -8515,7 +8559,7 @@ function makeCloudSync(){
     initial={itinerary:false};exists={itinerary:false};
     itineraryBaseline={};localPendingDays.clear();
     homeBaseline={stays:null,dining:null,tickets:null};homeReady={stays:false,dining:false,tickets:false};localPendingHome.clear();
-    connected=false;verified=false;cloudError='';cloudMode='sections';cloudStarting=false;liveEpoch++;winterActivityUpdateAttempted=false;
+    connected=false;verified=false;cloudError='';cloudMode='sections';cloudStarting=false;liveEpoch++;winterActivityUpdateAttempted=false;dec19SwapAttempted=false;
   }
   // 同步文件的文字資料，但保留同一台手機上使用者自行上傳的照片。
   function applyIncomingDay(key,remoteDay,localPhotosById){
@@ -8735,6 +8779,27 @@ async function migrateLegacyCloud(epoch){
     });
     if(epoch===liveEpoch){setStatus('12/24 雪地摩托車與 12/25 留壽都滑雪已更新至共用行程。');paint();}
   }
+  let dec19SwapAttempted=false;
+  async function syncDec19SwapOnce(epoch){
+    if(epoch!==liveEpoch||!verified||!connected)return;
+    await api.runTransaction(db,async tx=>{
+      const schema=await tx.get(schemaRef());
+      if(!schema.exists()||schema.data()?.schema!==2)return;
+      if(schema.data()?.[DEC19_20_SWAP_MARK]===true)return;
+      const r19=await tx.get(sectionRef('day_19')),r20=await tx.get(sectionRef('day_20'));
+      const d19=r19.data()?.payload,d20=r20.data()?.payload;
+      if(!r19.exists()||!r20.exists()||String(d19?.d)!=='19'||String(d20?.d)!=='20'||!Array.isArray(d19.items)||!Array.isArray(d20.items))
+        throw Error('12/19 或 12/20 共用資料不完整，已保留現有行程。');
+      const pair=[structuredClone(d19),structuredClone(d20)];
+      if(swapDec19And20(pair)){
+        for(const day of pair){const key=dayKey(day),payload=shareDay(day);checkCloudSection(key,payload);tx.set(sectionRef(key),{schema:2,payload});}
+      }else if(!(d19[DEC19_20_SWAP_MARK]===true&&d20[DEC19_20_SWAP_MARK]===true)){
+        throw Error('12/19 與 12/20 行程版本不一致，未覆寫雲端。');
+      }
+      tx.update(schemaRef(),{[DEC19_20_SWAP_MARK]:true});
+    });
+    if(epoch===liveEpoch){setStatus('12/19 札幌與 12/20 小樽行程已對調並同步。');paint();}
+  }
   function watchDocs(epoch){
     // 首次僅下載各分區；之後 snapshot.docChanges() 只處理變動文件。
     let initialSeen=false;
@@ -8779,6 +8844,12 @@ async function migrateLegacyCloud(epoch){
         winterActivityUpdateAttempted=true;
         syncWinterActivitiesOnce(epoch).catch(err=>{
           if(epoch===liveEpoch){console.warn('12/24–12/25 行程更新尚未套用',err);setStatus('行程更新暫未同步：'+makeReadableError(err)+'；原行程保留，請稍後重新開啟 App。',true);paint();}
+        });
+      }
+      if(!dec19SwapAttempted&&all.some(x=>x.id==='day_19')&&all.some(x=>x.id==='day_20')){
+        dec19SwapAttempted=true;
+        syncDec19SwapOnce(epoch).catch(err=>{
+          if(epoch===liveEpoch){console.warn('12/19、12/20 行程尚未對調同步',err);setStatus('兩日行程暫未同步：'+makeReadableError(err)+'。請重新開啟 App 重試。',true);paint();}
         });
       }
       setStatus(homeNames.every(key=>homeReady[key])
